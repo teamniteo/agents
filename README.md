@@ -69,7 +69,7 @@ Niteans use skills, MCPs and the shared rules from this repo in their home-manag
 
 Claude Code takes `lib.mcpServers` as is. Codex reads the same servers with different keys and no `${VAR}` expansion, so take them from `lib.codexMcpServers pkgs { secretsFile = ...; }`, where `secretsFile` is the shell file that sets `PROMETHEUS_AUTH`. `lib.toCodexMcp pkgs` translates personal servers the same way.
 
-Claude Code hooks come from `lib.claudeHooks pkgs`, ready for the `hooks` key of its settings. Merge them with your own hooks per event. The `SessionEnd` hook stops processes a session left running when Claude Code exits, such as dev servers, databases and headless Chrome. It is macOS only.
+Claude Code hooks come from `lib.claudeHooks pkgs`, ready for the `hooks` key of its settings. Merge them with your own hooks per event. The `SessionEnd` hook stops processes a session left running when Claude Code exits, such as dev servers, databases and headless Chrome. It is macOS only. The `PostToolUse` and `SessionStart` hooks start new git worktrees from the latest `origin/main`: after Claude Code creates a worktree, or at startup in one the desktop app created, they fetch origin's default branch and fast-forward the worktree's branch if it has no commits or changes of its own.
 
 Codex reads a project's `AGENTS.md`, and so the project's instructions, only once the project is trusted, and it matches trust by exact path: the checkout itself or its git root, never a parent folder like `~/work`. List every checkout you use under `projects` in your Codex settings, each with `trust_level = "trusted"`. A home-manager `config.toml` is read-only, so Codex cannot save the trust you give it when it asks.
 
