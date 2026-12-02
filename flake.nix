@@ -36,14 +36,43 @@
         # Claude Code hooks, for the `hooks` key of Claude Code settings.
         # SessionEnd stops processes a session left running (dev servers,
         # databases, headless Chrome). See hooks/session-cleanup.sh.
+        # PostToolUse and SessionStart start new git worktrees from the
+        # latest origin/main. See hooks/worktree-fresh-main.sh.
         claudeHooks =
           pkgs:
           let
             sessionCleanup = pkgs.writeShellScript "claude-session-cleanup" ''
               JQ=${pkgs.jq}/bin/jq exec /bin/bash ${./hooks/session-cleanup.sh} "$@"
             '';
+            worktreeFreshMain = pkgs.writeShellScript "claude-worktree-fresh-main" ''
+              PATH=${
+                pkgs.lib.makeBinPath [
+                  pkgs.coreutils
+                  pkgs.git
+                  pkgs.jq
+                ]
+              }:$PATH exec /bin/bash ${./hooks/worktree-fresh-main.sh} "$@"
+            '';
+            worktreeHook = {
+              type = "command";
+              command = "${worktreeFreshMain}";
+              timeout = 60;
+              statusMessage = "Fetching latest main for worktree";
+            };
           in
           {
+            PostToolUse = [
+              {
+                matcher = "EnterWorktree|Bash";
+                hooks = [ worktreeHook ];
+              }
+            ];
+            SessionStart = [
+              {
+                matcher = "startup";
+                hooks = [ worktreeHook ];
+              }
+            ];
             SessionEnd = [
               {
                 hooks = [
