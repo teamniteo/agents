@@ -29,17 +29,19 @@ Projects pin this repo as a flake input and symlink `rules/` and `skills/` into 
    };
    ```
 
-3. Symlink `rules/` and `skills/` into `.agents/` from the devShell's `shellHook`:
+3. Symlink `rules/` and set up skills from the devShell's `shellHook`:
 
    ```nix
    shellHook = ''
      mkdir -p "$PROJECT_ROOT/.agents"
      ln -sfn ${pkgs.flakeSources.niteo-agents}/rules  "$PROJECT_ROOT/.agents/rules"
-     ln -sfn ${pkgs.flakeSources.niteo-agents}/skills "$PROJECT_ROOT/.agents/skills"
+     bash ${pkgs.flakeSources.niteo-agents}/setup-skills.sh "$PROJECT_ROOT"
    '';
    ```
 
    Then commit the symlink once with `ln -s .agents .claude`, and gitignore `.agents/*` (un-ignoring any committed `.agents/skills-local/`).
+
+   The helper skips all project-pinned team skills when the global Niteo installation is present at `~/.agents/niteo/skills`, including skills missing globally. It installs the project's pinned skills only when there is no global Niteo installation. Re-entering the shell removes generated team skill links when the global installation is present. Skills in `.agents/skills-local/` take precedence, and real directories in `.agents/skills/` are preserved. Replace existing skill-linking loops with this call when updating a project. Updating the flake pin alone does not migrate those loops. Rules remain available at the paths referenced by the project's `AGENTS.md`.
 
 4. Reference the shared rules from the project's `AGENTS.md`:
 
@@ -66,6 +68,10 @@ Use `/dangling` to check whether closing the current session risks losing or int
 ## Niteans
 
 Niteans use skills, MCPs and the shared rules from this repo in their home-manager setup of Claude Code and Codex, so that both gain Niteo-specific capabilities.
+
+Install every `lib.skills` entry under both `~/.agents/skills/` and `~/.claude/skills/`. Link each directory using `"${niteo-agents}/skills/${name}"` so relative references to `../../rules/` retain the shared source tree. Keep unrelated personal skills in those directories. General conventions and tooling belong in the global context, while Claude's path-scoped rules can also be installed under `~/.claude/rules/`. Also link `~/.agents/niteo` to `"${niteo-agents}"` so project shells can detect the global installation. The project helper skips the entire pinned team skill set when this global installation is present, without checking individual skills or versions.
+
+Run the skill setup regression tests with `python3 -m unittest discover -s tests -p 'test_*.py'`.
 
 Claude Code takes `lib.mcpServers` as is. Codex reads the same servers with different keys and no `${VAR}` expansion, so take them from `lib.codexMcpServers pkgs { secretsFile = ...; }`, where `secretsFile` is the shell file that sets `PROMETHEUS_AUTH`. `lib.toCodexMcp pkgs` translates personal servers the same way.
 
