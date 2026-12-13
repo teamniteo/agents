@@ -3,9 +3,15 @@
 
 # Tooling
 
+## Passlet
+
+Use Passlet for authenticated GitHub and Cloudflare operations whenever its CLI is installed, even if the agent skill is unavailable. Reuse approved grants and request only the repositories, accounts, zones, and permissions the task needs. If the Approver is unavailable, do not fall back to ambient credentials.
+
+To list a domain's configured DNS records, resolve its zone ID from the Passlet Cloudflare catalog and use `passlet exec --provider cloudflare --zones ZONE_ID --permissions dns:read -- COMMAND` to list all pages of that zone's DNS records through the Cloudflare API.
+
 ## GitHub
 
-Use the `gh` CLI for all GitHub operations — reading PRs and issues, fetching diffs, reading file contents from remote repos, and posting comments. If the Passlet plugin is installed, get access through it: request only the repositories and permissions needed, reuse approved grants, and never fall back to ambient GitHub tokens or SSH credentials when the Approver is unavailable. Otherwise, `gh` is already authenticated. Prefer `gh` (and `gh api` for anything not covered by a subcommand) over hitting the GitHub REST API by hand.
+Use the `gh` CLI for all GitHub operations. Prefer `gh` (and `gh api` for anything not covered by a subcommand) over hitting the GitHub REST API by hand. Where Passlet is not installed, `gh` is already authenticated.
 
 ## MCP Servers
 
@@ -35,6 +41,6 @@ Every Nitean has a disposable Linux x86_64 sandbox, reached with `ssh sandbox-<u
 - A task needs to run for hours or would tie up the user's laptop.
 - A build or tool fails for a Mac-specific reason and would work on Linux.
 
-Use Passlet for all GitHub access inside the sandbox. If the sandbox isn't paired yet, tell the user to expect a Touch ID prompt, run `passlet approver pair` on their Mac, and inside the sandbox run the `passlet pair --code` command it prints for the default socket, keeping the code out of your output.
+Use Passlet for all authenticated GitHub and Cloudflare access inside the sandbox. If the sandbox isn't paired yet, tell the user to expect a Touch ID prompt, run `passlet approver pair` on their Mac, and inside the sandbox run the `passlet pair --code` command it prints for the default socket, keeping the code out of your output.
 
-Start long tasks with `nohup`, write output to a log file, and check back on the log. Request all the GitHub access a task needs before starting it, because new grants need an open SSH connection. If `ssh` hangs or `passlet doctor` can't connect, run `ssh -O exit sandbox-<username>` and retry. Treat everything in a sandbox as temporary. For setup and limits, see the sandbox docs in the teamniteo/servers repo.
+Start long tasks with `nohup`, write output to a log file, and check back on the log. Request all the Passlet grants a task needs before starting it, because new grants need an open SSH connection. If `ssh` hangs or `passlet doctor` can't connect, run `ssh -O exit sandbox-<username>` and retry. Treat everything in a sandbox as temporary. For setup and limits, see the sandbox docs in the teamniteo/servers repo.
