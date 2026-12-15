@@ -1,6 +1,6 @@
 ---
 name: nix-rules
-description: "Niteo's rules for the Nix development environment. Use before editing `*.nix` files, anything under `nix/` or `devenv.*`, or running project commands that need the nix-shell."
+description: "Niteo's Nix environment rules and guidance on choosing Nix Institute skills. Use for Nix package and option lookups, version history and code reviews. Use before editing `*.nix` files, anything under `nix/` or `devenv.*`, or running project commands that need the nix-shell."
 ---
 
-Read [`../../rules/nix.md`](../../rules/nix.md) and follow it. That rule is the single source; Claude Code already loads it on its own for matching paths, and this skill exists for agents that do not read `rules/`, such as Codex.
+Read [the shared Nix rules](../../rules/nix.md) and follow them. Check that the Nix Institute skills are available and the `nix-institute` MCP server is authenticated. If either check fails, tell the user what is missing and give them the setup steps in the rules.
