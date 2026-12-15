@@ -2,12 +2,17 @@
   description = "Shared coding agent configuration for Niteo";
 
   inputs = {
-    mcp-nixos.url = "github:utensils/mcp-nixos";
+    nix-skills = {
+      url = "github:nixcademy/nix-skills";
+      flake = false;
+    };
   };
 
   outputs =
-    { self, mcp-nixos }:
+    { self, nix-skills }:
     {
+      homeManagerModules.nix-institute = import ./nix-institute.nix nix-skills;
+
       lib = {
 
         rules =
@@ -122,10 +127,6 @@
               GRAFANA_URL = "https://niteo.grafana.net";
               GRAFANA_SERVICE_ACCOUNT_TOKEN = "\${GRAFANA_SERVICE_ACCOUNT_TOKEN}";
             };
-          };
-
-          mcp-nixos = {
-            command = "${mcp-nixos.packages.${pkgs.stdenv.hostPlatform.system}.default}/bin/mcp-nixos";
           };
 
           # export PROMETHEUS_AUTH="$(echo -n 'grafana:<PASSWORD_FROM_1P>' | base64)"

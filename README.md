@@ -90,11 +90,17 @@ Commands were merged into [Skills](https://code.claude.com/docs/en/skills) in v2
 
 https://www.reddit.com/r/ClaudeAI/comments/1q92wwv/merged_commands_and_skills_in_213_update/
 
-## No need for Plugins
+## Nix Institute plugin
 
-Because we use HomeManager to manage Claude Code, we don't need to use [Plugins](https://code.claude.com/docs/en/plugins).
+Import the shared module in Home Manager alongside your existing agent settings.
 
+```nix
+imports = [ niteo-agents.homeManagerModules.nix-institute ];
+```
 
+The module installs the [Nix Institute plugin](https://nix.institute/ai-skills) for each enabled client. Remove any separate installation of the same plugin before switching. Claude Code uses the upstream plugin directly. For Codex the module generates the marketplace and plugin manifests and copies the files into its versioned cache because Codex skips symlinked skills.
+
+Rebuild and start new sessions. Check `claude plugin list` and `codex plugin list -m nix` for the enabled clients. The plugin includes `nix:docs`, `nix:flakes`, `nix:formatting` and `nix:anti-patterns`. Sign in to the `nix-institute` MCP server with the Nix Institute credentials saved in 1Password. Follow the [client-specific sign-in steps](rules/nix.md#nix-institute-skills). To update the shared pin, run `nix flake update nix-skills` in this repository.
 
 TODO:
 * Keep SKILL.md under 500 lines for optimal performance. If your content exceeds this, split detailed reference material into separate files.

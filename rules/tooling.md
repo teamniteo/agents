@@ -13,7 +13,7 @@ Use the `gh` CLI for all GitHub operations — reading PRs and issues, fetching 
 - **Grafana**: Requires `GRAFANA_SERVICE_ACCOUNT_TOKEN` environment variable from 1Password.
 - **ImageSorcery**: Local image manipulation (crop, blur, optimize).
 - **Customer.io**: Browser-based OAuth. Use for email campaigns, segments, templates, and workspace data.
-- **NixOS (mcp-nixos)**: Query NixOS packages, options, Home Manager, Darwin, and flake information.
+- Nix Institute (`nix-institute`) provides access to books and recipes. Use the `nix-rules` skill for Nix work and sign in to the plugin’s MCP server with the Nix Institute credentials saved in 1Password.
 - **Prometheus**:
     1. Requires `PROMETHEUS_AUTH` environment variable. Get the password from 1Password then run `export PROMETHEUS_AUTH="$(echo -n 'grafana:<PASSWORD>' | base64)"`.
     2. Requires Niteo VPN connection. If the Prometheus MCP fails to connect, ask the user to connect to the Niteo VPN.
